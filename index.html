@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Naruka School</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b2a6b">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <style>
+    :root { --off: 6px; }   /* banner chhupane ka number, yahin badlo */
+    html, body { margin:0; height:100%; overflow:hidden; background:#ffffff; }
+    iframe {
+      position:absolute; left:0; top:calc(-1 * var(--off));
+      width:100%; height:calc(100% + var(--off));
+      border:0;
+    }
+    #splash {
+      position:fixed; inset:0; z-index:10; background:#ffffff;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      font-family:sans-serif; transition:opacity .4s ease;
+    }
+    #splash.hide { opacity:0; pointer-events:none; }
+    #splash img { width:150px; height:150px; animation:pulse 1.4s ease-in-out infinite; }
+    #splash .load { margin:18px 0 0; font-size:15px; color:#0b2a6b; }
+    #splash .dev {
+      position:absolute; left:0; right:0;
+      bottom:calc(24px + env(safe-area-inset-bottom, 0px));
+      text-align:center; font-size:13px; color:#555; line-height:1.6;
+    }
+    #splash .dev b { color:#0b2a6b; }
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.06);opacity:.85} }
+
+    /* ---- Install App button (floating, wrapper page ke upar — iframe ke andar login screen tak
+       pahunch nahi sakte kyonki wo alag origin [script.google.com] hai) ---- */
+    #installBtn {
+      position:fixed; z-index:20;
+      right:calc(14px + env(safe-area-inset-right, 0px));
+      bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+      display:none; align-items:center; gap:8px;
+      background:#0b2a6b; color:#ffffff; border:none; border-radius:999px;
+      padding:12px 18px; font-family:sans-serif; font-size:14px; font-weight:600;
+      box-shadow:0 4px 14px rgba(11,42,107,.45);
+      cursor:pointer; transition:transform .15s ease, opacity .3s ease;
+    }
+    #installBtn:active { transform:scale(.96); }
+    #installBtn svg { width:18px; height:18px; flex:none; }
+    #installBtn.show { display:inline-flex; }
+    #installBtn.hide { opacity:0; pointer-events:none; }
+
+    /* ---- iPhone/Safari ke liye manual instructions wala popup (ek-click install Apple allow nahi
+       karta, isliye yahan sirf saaf tareeke se bataya jaata hai) ---- */
+    #iosSheet {
+      position:fixed; inset:0; z-index:30; display:none;
+      align-items:flex-end; justify-content:center;
+      background:rgba(11,20,40,.45); font-family:sans-serif;
+    }
+    #iosSheet.show { display:flex; }
+    #iosSheet .card {
+      width:100%; max-width:420px; background:#ffffff; border-radius:16px 16px 0 0;
+      padding:20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+      box-shadow:0 -6px 24px rgba(0,0,0,.25);
+    }
+    #iosSheet h3 { margin:0 0 10px; font-size:16px; color:#0b2a6b; }
+    #iosSheet ol { margin:0 0 14px; padding-left:20px; font-size:14px; color:#222; line-height:1.7; }
+    #iosSheet .close {
+      display:block; width:100%; text-align:center; padding:10px; border:none;
+      background:#eef1fa; color:#0b2a6b; font-weight:600; border-radius:10px; font-size:14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="splash">
+    <img src="icon-512.png" alt="Logo">
+    <p class="load">Loading...</p>
+    <div class="dev">
+      Developer : <b>Satveer Jat</b><br>
+      Mobile : 8949031009
+    </div>
+  </div>
+
+  <iframe id="app" src="https://script.google.com/macros/s/AKfycbyHApxHarBp_rZJSm8SNp7zuqIfQ_f81HHMYvnnNrpr7BkXCJnqgrhF75ilp3_veC25/exec"
+          allow="camera; microphone; geolocation; clipboard-write"></iframe>
+
+  <button id="installBtn" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+    App Install करें
+  </button>
+
+  <div id="iosSheet">
+    <div class="card">
+      <h3>App Install करें</h3>
+      <ol>
+        <li>नीचे <b>Share बटन</b> <svg style="width:16px;height:16px;vertical-align:-3px" viewBox="0 0 24 24" fill="none" stroke="#0b2a6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><rect x="4" y="13" width="16" height="7" rx="1.5"></rect></svg> (चौकोर, ऊपर तीर वाला) दबाएँ</li>
+        <li>सूची में <b>"Add to Home Screen"</b> चुनें</li>
+        <li><b>"Add"</b> दबाएँ — ऐप आपकी Home Screen पर आ जाएगी</li>
+      </ol>
+      <button class="close" type="button" onclick="document.getElementById('iosSheet').classList.remove('show')">ठीक है</button>
+    </div>
+  </div>
+
+  <script>
+    var sp = document.getElementById('splash');
+    function hideSplash() { sp.classList.add('hide'); setTimeout(function () { sp.style.display = 'none'; }, 450); }
+    document.getElementById('app').addEventListener('load', hideSplash);
+    setTimeout(hideSplash, 10000);   // 10 sec baad kisi bhi halat me hata do
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+
+    /* ---------- Install App button ---------- */
+    (function () {
+      var btn = document.getElementById('installBtn');
+      var iosSheet = document.getElementById('iosSheet');
+      var deferredPrompt = null;
+
+      function isStandalone() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      }
+      function isIos() {
+        return /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !window.MSStream;
+      }
+
+      if (isStandalone()) {
+        // Pehle se hi install ki hui app me khula hai — button dikhane ki zaroorat nahi.
+      } else if (isIos()) {
+        // iOS/Safari kabhi 'beforeinstallprompt' nahi deta — Apple ki apni pabandi hai, isse
+        // code se bypass nahi kiya ja sakta. Isliye yahan button hamesha dikhega, aur dabane par
+        // seedha "Add to Home Screen" ka tareeka samjhane wala popup khulta hai.
+        btn.classList.add('show');
+        btn.addEventListener('click', function () { iosSheet.classList.add('show'); });
+      } else {
+        // Android/Chrome (aur baaki Chromium-based browsers): jab tak browser khud confirm na kar
+        // de ki site installable hai (manifest + service worker + HTTPS saari shartein poori),
+        // 'beforeinstallprompt' event nahi aata — isliye button tabhi dikhega jab ye event mil jaaye.
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredPrompt = e;
+          btn.classList.add('show');
+        });
+        btn.addEventListener('click', async function () {
+          if (!deferredPrompt) return;
+          btn.classList.add('hide');
+          deferredPrompt.prompt();
+          try { await deferredPrompt.userChoice; } catch (e) {}
+          deferredPrompt = null;
+        });
+        window.addEventListener('appinstalled', function () {
+          btn.classList.remove('show'); btn.classList.add('hide');
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
